@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "openfun-data": {
+      "type": "http",
+      "url": "https://data.openfun.tw/mcp"
+    }
+  }
+}

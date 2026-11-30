@@ -6,7 +6,7 @@
 > 幫我查「開放文化基金會」出現在哪些資料集？
 > 臺北市資本額超過一億元的公司有幾家？列出前 10 家，附上資料來源。
 
-AI 會搜尋資料集、閱讀欄位說明、查詢資料，並在回答中附上**資料集名稱、網址、授權與資料限制**。所有查詢功能都是**唯讀**，不會修改歐噴資料。桌面連線程式另有分組統計與完整 Excel 匯出，匯出檔案會寫入本機下載資料夾。
+AI 會搜尋資料集、閱讀欄位說明、查詢資料，並在回答中附上**資料集名稱、網址、授權與資料限制**。所有查詢功能都是**唯讀**，不會修改歐噴資料。桌面連線程式另有完整 Excel 匯出，匯出檔案會寫入本機下載資料夾。
 
 兩個平台都能從桌面版畫面安裝。Codex 需要 Node.js 18 以上；Token 可直接在連線設定畫面輸入，也提供對話短效 Token 方式。
 
@@ -95,7 +95,11 @@ Excel 包含「查詢結果」「統計摘要」「來源與處理說明」三�
 
 網頁版使用遠端連接器，網址為 `https://data.openfun.tw/mcp`。目前需帳號能設定 **Request headers** 才能填入查詢用 Token，組織帳號還需管理員允許新增連接器。網站目前未提供 OAuth 登入。
 
-遠端入口支援搜尋、讀取指引與查詢記錄，沒有桌面版的分組統計與完整 Excel 批次匯出。設定方式見 [Claude 網頁版說明](docs/CLAUDE_WEB.md)。
+遠端入口支援搜尋、讀取指引、查詢記錄與分組統計，完整 Excel 批次匯出由桌面連線程式提供。設定方式見 [Claude 網頁版說明](docs/CLAUDE_WEB.md)。
+
+## Claude 官方目錄
+
+遠端 MCP connector 使用 `https://data.openfun.tw/mcp`；Claude plugin 的原始碼在 `claude/`，連到相同網址。官方目錄分別接受 connector 與 plugin bundle 送審，不再單獨收桌面 `.mcpb`。目前尚未完成目錄上架，Token 驗證仍需補齊 OAuth。開發者送審設定見 [送審說明](docs/CLAUDE_SUBMISSION.md)。
 
 ## 原始碼與打包
 
@@ -107,8 +111,9 @@ Excel 包含「查詢結果」「統計摘要」「來源與處理說明」三�
 |---|---|
 | `npm run pack:claude` | `openfun-claude-extension.mcpb` |
 | `npm run pack:codex` | `openfun-codex-plugin.zip` |
-| `npm run pack` | 上述兩份安裝包 |
+| `npm run pack:claude-plugin` | `openfun-claude-plugin.zip`（遠端連線套件） |
+| `npm run pack` | 上述三份套件 |
 
-打包入口為 `scripts/pack.mjs` 與 `scripts/pack-codex.mjs`。`npm test` 會重新打包並驗證產物；開發環境需求與測試限制見 [開發說明](DEVELOPMENT.md)。`dist/` 與 `build/` 是產生檔，不提交到 Git。
+打包入口為 `scripts/pack.mjs`、`scripts/pack-codex.mjs` 與 `scripts/pack-claude-plugin.mjs`。`npm test` 會重新打包並驗證產物；開發環境需求與測試限制見 [開發說明](DEVELOPMENT.md)。`dist/` 與 `build/` 是產生檔，不提交到 Git。
 
 授權：MIT（見 [LICENSE](LICENSE)）。

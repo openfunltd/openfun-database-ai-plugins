@@ -12,14 +12,16 @@ Claude Desktop 的 MCPB 與 Codex plugin 共用 `src/` 的 MCP 伺服器、查�
 |---|---|---|
 | `dist/openfun-claude-extension.mcpb` | `manifest.json`、`src/` | `npm run pack:mcpb` |
 | `dist/openfun-codex-plugin.zip` | `codex/`（plugin.json、mcp.json、marketplace、skill、README）＋ 打包的 `server/index.mjs` | `npm run pack:codex` |
+| `dist/openfun-claude-plugin.zip` | `claude/` 全部檔案（含 LICENSE） | `npm run pack:claude-plugin` |
 
-`npm run pack:claude` 產生 Claude 的 MCPB，`npm run pack:codex` 產生 Codex plugin；`npm run pack` 產生兩份安裝包。
+`npm run pack:claude` 產生 Claude 的 MCPB，`npm run pack:codex` 產生 Codex plugin，`npm run pack:claude-plugin` 產生連到遠端 `/mcp` 的 Claude plugin；`npm run pack` 產生三份套件。Claude 官方目錄從 `claude/` 讀取 plugin，送審流程與尚待完成的驗證見 [送審說明](docs/CLAUDE_SUBMISSION.md)。
 
 ## 需求
 
 - Node.js 18 以上（開發環境實測 v22.22.1、npm 10.9.4）
 - Linux 只用來開發測試；Claude Desktop 支援 macOS、Windows
 - Codex 測試需要 `codex` CLI（實測 0.159.3）；找不到時相關測試會標示 skip
+- Claude plugin 的 directory 嚴格驗證需要可識別 `icon`、`privacyPolicyUrl` 並提供 `--profile directory` 的 Claude CLI（實測 2.1.322）。
 
 ## 指令
 
@@ -28,7 +30,8 @@ npm ci              # 依 package-lock.json 安裝
 npm run build       # tsc 型別檢查與編譯到 build/lib，esbuild 打包到 build/bundle/server/index.mjs
 npm run validate    # 以 vendored 官方 schema v0.3 驗證 manifest.json（離線）
 npm run validate:codex  # 驗證 build/codex-plugin（vendored Agent Plugins schema + Codex 規則）
-npm run pack        # 產生兩份安裝包
+npm run pack        # 產生 MCPB、Codex plugin、Claude 遠端 plugin
+npm run validate:claude-plugin  # Claude 官方 directory 嚴格驗證（需要 Claude CLI）
 npm test            # 打包後執行全部測試（含 MCPB stdio 與 Codex 隔離安裝測試）
 npm run test:unit   # 只跑單元與工具測試（需先 build）
 npm run icon        # 重新產生 icon.png

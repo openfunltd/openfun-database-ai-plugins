@@ -25,12 +25,12 @@ Team／Enterprise 的自訂連接器通常需由組織管理員新增。以請�
 
 - 搜尋資料集、閱讀欄位與使用說明。
 - 連線驗證成功後，依條件查詢記錄、排序與分頁，並附上來源。
-- 遠端入口目前只有 `openfun_guide`、`openfun_search`、`openfun_skill`、`openfun_query`，沒有桌面版的分組統計與完整 Excel 批次匯出工具。不能把桌面版的 10,000 筆匯出能力當作網頁版已有的功能。
+- 遠端入口提供 `openfun_guide`、`openfun_search`、`openfun_skill`、`openfun_query`、`openfun_agg` 五個工具，支援分組統計；完整 Excel 批次匯出由桌面連線程式提供。
 
 Token 存在 Claude 的連接器憑證設定，由 Anthropic 雲端傳送至歐噴網站；與桌面版存在本機系統憑證儲存區的方式不同。
 
 遠端連接器會提供使用說明，Claude 可透過 `openfun_guide` 讀取最新的首頁指引。是否自動載入由 Claude 的工具存取設定決定。
 
-目前已用 MCP 客戶端確認遠端入口能初始化並列出上述四個工具；尚未完成 Claude 網頁介面的設定及帶 Token 查詢驗收。
+目前已用 MCP 客戶端確認遠端入口能初始化，並實測指引、搜尋、資料集說明、帶 Token 的記錄查詢與分組統計；尚未完成 Claude 網頁介面的連接及授權驗收。
 
 官方依據：[自訂連接器與請求標頭](https://claude.com/docs/connectors/custom/add-unlisted)、[工具載入方式](https://support.claude.com/en/articles/13730515-manage-claude-s-tool-access)。
