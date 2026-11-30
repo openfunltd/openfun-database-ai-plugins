@@ -12,7 +12,7 @@ Claude Desktop 的 MCPB 與 Codex plugin 共用 `src/` 的 MCP 伺服器、查�
 |---|---|---|
 | `dist/openfun-claude-extension.mcpb` | `manifest.json`、`src/` | `npm run pack:mcpb` |
 | `dist/openfun-codex-plugin.zip` | `codex/`（plugin.json、mcp.json、marketplace、skill、README）＋ 打包的 `server/index.mjs` | `npm run pack:codex` |
-| `dist/openfun-claude-plugin.zip` | `claude/`（manifest、遠端 MCP 設定、README、圖示）＋ LICENSE | `npm run pack:claude-plugin` |
+| `dist/openfun-claude-plugin.zip` | `claude/` 全部檔案（含 LICENSE） | `npm run pack:claude-plugin` |
 
 `npm run pack:claude` 產生 Claude 的 MCPB，`npm run pack:codex` 產生 Codex plugin，`npm run pack:claude-plugin` 產生連到遠端 `/mcp` 的 Claude plugin；`npm run pack` 產生三份套件。Claude 官方目錄從 `claude/` 讀取 plugin，送審流程與尚待完成的驗證見 [送審說明](docs/CLAUDE_SUBMISSION.md)。
 
@@ -21,6 +21,7 @@ Claude Desktop 的 MCPB 與 Codex plugin 共用 `src/` 的 MCP 伺服器、查�
 - Node.js 18 以上（開發環境實測 v22.22.1、npm 10.9.4）
 - Linux 只用來開發測試；Claude Desktop 支援 macOS、Windows
 - Codex 測試需要 `codex` CLI（實測 0.159.3）；找不到時相關測試會標示 skip
+- Claude plugin 的 directory 嚴格驗證需要可識別 `icon`、`privacyPolicyUrl` 並提供 `--profile directory` 的 Claude CLI（實測 2.1.322）。
 
 ## 指令
 

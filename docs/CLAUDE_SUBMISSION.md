@@ -7,7 +7,7 @@
 | MCP connector | `https://data.openfun.tw/mcp` |
 | Plugin bundle | Repository：`openfunltd/openfun-database-ai-plugins`；Plugin path：`claude`；Branch：`main`（變更合併後） |
 
-Plugin 的連線設定在 `claude/.mcp.json`，與 connector 的網址完全相同。送審來源是 GitHub 中的 plugin 資料夾；`npm run pack:claude-plugin` 另產生 `dist/openfun-claude-plugin.zip` 供本機檢查。桌面 `.mcpb` 可繼續直接安裝，但不能當成獨立 connector 送進官方目錄。
+Plugin 的連線設定在 `claude/.mcp.json`，與 connector 的網址完全相同。送審來源是 GitHub 中的 `claude/` 資料夾；`npm run pack:claude-plugin` 將該資料夾完整封裝成 `dist/openfun-claude-plugin.zip`，內容與送審來源逐檔一致。桌面 `.mcpb` 可繼續直接安裝，但不能當成獨立 connector 送進官方目錄。
 
 ## 工具標記
 
@@ -21,7 +21,8 @@ Plugin 的連線設定在 `claude/.mcp.json`，與 connector 的網址完全相�
 - 完成 OAuth：目前查詢與統計需要 Bearer Token；官方要求需驗證的 connector 使用 OAuth，不能將 Token 放在 plugin 檔案或網址中代替。
 - 在 Claude 實際連接並逐一使用五個工具，完成帳號授權與查詢驗收。
 - 在送審入口填入支援聯絡方式、圖示及隱私說明，完成官方驗證與審查。
+- 確認隱私說明涵蓋第三方資料分享及各類資料保存期間。現有連結是《使用者條款》，第八至十節提供部分個人資料與使用紀錄說明；不能將 CLI 通過驗證視為政策內容已通過審查。若發布正式隱私權政策頁，需同步更新 `privacyPolicyUrl`。
 
-Plugin 已包含現有圖示與 [隱私及使用條款](https://data.openfun.tw/terms) 連結；政策內容與送審資料仍須由發布者確認。這些原始碼與套件準備不等於已部署、送審或上架。
+Plugin 已包含現有圖示，`privacyPolicyUrl` 目前引用[使用者條款](https://data.openfun.tw/terms)；這是現有說明的引用，不代表已具備完整的送審隱私政策。政策內容與送審資料仍須由發布者確認。這些原始碼與套件準備不等於已部署、送審或上架。
 
 官方依據：[Connector 送審](https://claude.com/docs/connectors/building/submission)、[工具標記與確認提示](https://claude.com/docs/connectors/building/review-criteria)、[Plugin 格式](https://claude.com/docs/plugins/build)、[Plugin 送審](https://claude.com/docs/plugins/submit)。
