@@ -150,6 +150,58 @@ test("list_datasets：分批顯示並標示總數與下一批", async () => {
   }
 });
 
+const sourceOf = (r) => JSON.parse(r.content[1].text.split("\n").slice(1, -1).join("\n")).source;
+
+test("source：列出可用的更新時間與種類，頂層為空時不遺漏，手動時間不變", async () => {
+  const slug = "tw.test~ref~times";
+  const { client, close } = await connect();
+  const get = async (last_updated_at, meta, tool = "openfun_get_dataset", args = {}) => {
+    api.setOverride(`/api/v1/datasets/${slug}`, (req, res) =>
+      sendMock(res, 200, { slug, title: "t", type: "tinydb", last_updated_at, meta: { schema: [{ name: "縣市", filter: true }], ...meta } }));
+    const r = await client.callTool({ name: tool, arguments: { slug, ...args } });
+    assert.equal(r.isError, undefined, textOf(r));
+    return sourceOf(r);
+  };
+  const manual = (value) => ({ field: "last_updated_at", kind: "平台後台手動維護的更新時間", value });
+  const synced = (value) => ({ field: "meta.tinydb_last_updated_at", kind: "平台自動同步時間", value });
+  const changed = (value) => ({ field: "meta.tinydb_data_updated_at", kind: "平台資料異動時間", value });
+  try {
+    // 頂層為空：改由 metadata 呈現，且不冒充手動時間
+    const both = { tinydb_last_updated_at: "2026-10-29", tinydb_data_updated_at: "2026-10-23 15:27:06" };
+    const empty = await get(null, both);
+    assert.deepEqual(empty.update_times, [synced("2026-10-29"), changed("2026-10-23 15:27:06")]);
+    assert.ok(!("last_updated_at" in empty));
+    assert.match(empty.update_times_note, /不是原始機關的發布日/);
+
+    // 兩種時間不同：都保留並分別標示
+    const differ = await get("2026-05-05", { tinydb_last_updated_at: "2026-10-30" });
+    assert.equal(differ.last_updated_at, "2026-05-05");
+    assert.deepEqual(differ.update_times, [manual("2026-05-05"), synced("2026-10-30")]);
+
+    // 其他平台時間照列，不猜測種類；空值與非字串不列
+    const other = await get("", { tinydb_checked_at: "2026-10-31", tinydb_last_updated_at: " ", tinydb_data_updated_at: 0 });
+    assert.deepEqual(other.update_times, [{ field: "meta.tinydb_checked_at", kind: "平台時間（種類未說明）", value: "2026-10-31" }]);
+
+    // 其他 meta 過長而省略時，時間仍在
+    const long = await get(null, { ...both, padding: "x".repeat(9000) });
+    assert.equal(long.update_times.length, 2);
+
+    // 完全沒有時間時不新增欄位
+    const none = await get(null, {});
+    assert.ok(!("update_times" in none) && !("update_times_note" in none));
+
+    // 查詢、單筆、統計共用同一份來源資訊
+    await get(null, both); // 重新讀取，更新資料集資訊快取
+    api.setOverride(`/api/v1/datasets/${slug}/records`, (req, res) => sendMock(res, 200, { total: 1, page: 1, per_page: 20, records: [{ 縣市: "臺北市" }] }));
+    for (const [tool, args] of [["openfun_query_records", {}], ["openfun_get_record", { record_id: "1" }], ["openfun_aggregate", { group_by: "縣市" }]]) {
+      const s = await get(null, both, tool, args);
+      assert.deepEqual(s.update_times, empty.update_times, tool);
+    }
+  } finally {
+    await close();
+  }
+});
+
 test("get_dataset：schema 來自 meta.schema，含來源、引用、查詢提示", async () => {
   const { client, close } = await connect();
   try {
