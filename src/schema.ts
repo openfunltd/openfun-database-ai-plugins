@@ -1,11 +1,13 @@
 /**
  * 資料集 schema 解析。GET /api/v1/datasets/{slug} 回傳的 schema 位於
- * `meta.schema`（陣列，每欄含 name/type/description/alias/filter/multi/reference/children），
+ * `meta.schema`（陣列，每欄含 name/label/type/description/alias/filter/multi/reference/children），
  * 授權引用文字在頂層 `citation`（後端從 meta.license 搬出），來源在 `meta.sources`。
  */
 
 export interface SchemaColumn {
   name: string;
+  /** 指標名稱；統計表的 name 常只是 COLUMN1 等代碼 */
+  label?: string;
   type?: string;
   description?: string;
   alias?: string;
@@ -69,6 +71,7 @@ export function indexSchema(columns: SchemaColumn[]): SchemaIndex {
 export function describeSchema(columns: SchemaColumn[]): unknown[] {
   return columns.map((c) => {
     const out: Record<string, unknown> = { name: c.name, type: c.type ?? "keyword" };
+    if (typeof c.label === "string" && c.label.trim()) out.label = c.label;
     if (c.description) out.description = c.description;
     if (c.filter) out.filter = true;
     if (c.multi) out.multi = true;

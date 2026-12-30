@@ -618,7 +618,7 @@ export function registerTools(server: McpServer, session: TokenSession, opts: { 
     {
       title: "資料集詳細資訊與 schema",
       description:
-        "取得單一資料集的詳細資訊（GET /api/v1/datasets/{slug}）：標題、說明、類型、存取層級、資料警語、最後更新時間、原始來源與授權／建議引用文字，以及完整欄位 schema（meta.schema：欄位名稱、型別、說明、是否可篩選 filter、多值、參照）。並整理出可精確篩選、可範圍查詢、可全文搜尋、可分組的欄位。查詢記錄或統計前先用它確認欄位名稱。",
+        "取得單一資料集的詳細資訊（GET /api/v1/datasets/{slug}）：標題、說明、類型、存取層級、資料警語、最後更新時間、原始來源與授權／建議引用文字，以及完整欄位 schema（meta.schema：欄位名稱、指標名稱 label、型別、說明、是否可篩選 filter、多值、參照）。並整理出可精確篩選、可範圍查詢、可全文搜尋、可分組的欄位。查詢記錄或統計前先用它確認欄位名稱。",
       inputSchema: { slug: slugSchema },
       annotations: { title: "資料集詳細資訊與 schema", ...READ_ONLY },
     },
