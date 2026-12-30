@@ -173,6 +173,39 @@ test("get_dataset：schema 來自 meta.schema，含來源、引用、查詢提�
   }
 });
 
+test("get_dataset：統計表的 schema 保留指標名稱 label（含巢狀欄位）", async () => {
+  const slug = "tw.test~txn~stats";
+  api.setOverride(`/api/v1/datasets/${slug}`, (req, res) => sendMock(res, 200, {
+    slug,
+    title: "漁戶數及漁戶人口數",
+    type: "tinydb",
+    meta: {
+      schema: [
+        { name: "COLUMN1", label: "漁戶數(戶)_合計", type: "number", description: "單位：戶；資料定義：NUMBER" },
+        { name: "統計", type: "object", children: [{ name: "COLUMN2", label: "漁戶人口數(人)_合計", type: "number", filter: true }] },
+        { name: "鄉鎮市區", type: "keyword" },
+        { name: "COLUMN3", label: " ", type: "number" },
+        { name: "COLUMN4", label: null, type: "number" },
+      ],
+    },
+  }));
+  const { client, close } = await connect();
+  try {
+    const r = await client.callTool({ name: "openfun_get_dataset", arguments: { slug } });
+    assert.equal(r.isError, undefined, textOf(r));
+    const { schema } = JSON.parse(r.content[1].text.split("\n").slice(1, -1).join("\n"));
+    assert.deepEqual(schema, [
+      { name: "COLUMN1", type: "number", label: "漁戶數(戶)_合計", description: "單位：戶；資料定義：NUMBER" },
+      { name: "統計", type: "object", children: [{ name: "COLUMN2", type: "number", label: "漁戶人口數(人)_合計", filter: true }] },
+      { name: "鄉鎮市區", type: "keyword" },
+      { name: "COLUMN3", type: "number" },
+      { name: "COLUMN4", type: "number" },
+    ]);
+  } finally {
+    await close();
+  }
+});
+
 test("get_skill：分段讀取、外部內容標記、無 skill 時 isError", async () => {
   const { client, close } = await connect();
   try {
