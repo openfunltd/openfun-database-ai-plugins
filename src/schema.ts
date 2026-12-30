@@ -38,6 +38,36 @@ export function getSchema(detail: DatasetDetail | null | undefined): SchemaColum
   return raw.filter((c): c is SchemaColumn => !!c && typeof c === "object" && typeof (c as SchemaColumn).name === "string");
 }
 
+export interface UpdateTime {
+  /** API 回應中的欄位路徑 */
+  field: string;
+  kind: string;
+  value: string;
+}
+
+const TINYDB_TIME_KINDS: Record<string, string> = {
+  tinydb_last_updated_at: "平台自動同步時間",
+  tinydb_data_updated_at: "平台資料異動時間",
+};
+
+/** 平台提供的各種時間，保留原字串並標示種類；其他 `tinydb_*_at` 一併列出，但不猜測其意義。 */
+export function updateTimes(detail: DatasetDetail): UpdateTime[] {
+  const times: UpdateTime[] = [];
+  const add = (field: string, kind: string, value: unknown) => {
+    if (typeof value === "string" && value.trim()) times.push({ field, kind, value });
+  };
+  add("last_updated_at", "平台後台手動維護的更新時間", detail.last_updated_at);
+  const meta = detail.meta ?? {};
+  const others = Object.keys(meta).filter((k) => /^tinydb_.+_at$/.test(k) && !Object.hasOwn(TINYDB_TIME_KINDS, k));
+  for (const key of [...Object.keys(TINYDB_TIME_KINDS), ...others]) {
+    add(`meta.${key}`, TINYDB_TIME_KINDS[key] ?? "平台時間（種類未說明）", meta[key]);
+  }
+  return times;
+}
+
+export const UPDATE_TIMES_NOTE =
+  "以上是歐噴平台記錄的時間，不是原始機關的發布日。last_updated_at 由平台手動維護；沒有列出的時間表示 API 未提供，不代表同步失敗。";
+
 export interface SchemaIndex {
   columns: SchemaColumn[];
   names: Set<string>;

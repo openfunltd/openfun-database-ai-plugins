@@ -10,7 +10,7 @@ import { paths } from "./client.js";
 import { expectDatasetDetail, expectRecords } from "./contracts.js";
 import { formatError, OpenFunError, redact } from "./errors.js";
 import { buildRecordsQuery, type RecordsQuery } from "./query.js";
-import { getSchema, indexSchema, type DatasetDetail, type SchemaColumn } from "./schema.js";
+import { getSchema, indexSchema, type DatasetDetail, type SchemaColumn, updateTimes } from "./schema.js";
 import type { TokenSession, TokenSnapshot } from "./session.js";
 import { type Cell, makeWorkbook } from "./xlsx.js";
 import { summarize, summaryCell, type NumericSummary } from "./export-summary.js";
@@ -271,7 +271,7 @@ export class ExcelExports {
     const metadata: Cell[][] = [["項目", "內容"], ["完成狀態", "完整匯出（符合筆數與識別碼核對通過）"],
       ["符合總筆數", job.expectedRows], ["實際取得筆數", job.rows], ["唯一識別碼筆數", ids.size],
       ["資料集", spec.detail.title ?? spec.detail.slug], ["資料集網址", job.owner.client.publicUrl(`/datasets/${spec.detail.slug}`)],
-      ["資料更新時間", spec.detail.last_updated_at ?? "未提供"], ["查詢開始時間", job.startedAt], ["檔案製作時間", new Date().toISOString()],
+      ["資料更新時間（不是原始發布日）", updateTimes(spec.detail).map((t) => `${t.kind}（${t.field}）：${t.value}`).join("；") || "未提供"], ["查詢開始時間", job.startedAt], ["檔案製作時間", new Date().toISOString()],
       ["查詢條件", JSON.stringify(spec.query)], ["輸出欄位", columns.map((c) => c.name).join("、")],
       ["來源與授權", JSON.stringify(spec.detail.meta?.sources ?? [])], ["引用資訊", spec.detail.citation ?? "未提供"],
       ["資料集注意事項", JSON.stringify(spec.detail.warnings ?? [])], ["API 注意事項", [...warnings].join("\n") || "無"],

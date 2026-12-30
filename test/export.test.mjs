@@ -316,6 +316,27 @@ test("Excel：前後 metadata 版本改變時不輸出，完成檔被修改後�
   } finally { await good.close(); }
 });
 
+test("Excel：來源說明列出更新時間的種類，頂層為空時不寫成未提供", async () => {
+  const sheet = async (over) => {
+    const c = await setup(1);
+    try {
+      c.api.setOverride(`/api/v1/datasets/${COMPANY_SLUG}`, (req, res) => sendMock(res, 200, {
+        slug: COMPANY_SLUG, type: "tinydb", ...over, meta: { schema: COMPANY_SCHEMA, ...over.meta },
+      }));
+      const done = json(await c.finish(await c.start()));
+      assert.equal(done.complete, true, done.error);
+      return strFromU8(unzipSync(await readFile(done.file.path))["xl/worksheets/sheet3.xml"]);
+    } finally { await c.close(); }
+  };
+  const empty = await sheet({ last_updated_at: null, meta: { tinydb_last_updated_at: "2026-06-24" } });
+  assert.match(empty, /資料更新時間（不是原始發布日）/);
+  assert.match(empty, /平台自動同步時間（meta\.tinydb_last_updated_at）：2026-06-24/);
+  const differ = await sheet({ last_updated_at: "2026-05-05", meta: { tinydb_last_updated_at: "2026-10-30" } });
+  assert.match(differ, /手動維護的更新時間（last_updated_at）：2026-05-05；平台自動同步時間（meta\.tinydb_last_updated_at）：2026-10-30/);
+  const none = await sheet({ meta: {} });
+  assert.match(none, /資料更新時間（不是原始發布日）[^]{0,120}未提供/);
+});
+
 test("Excel：已存在的同名檔案不覆寫", async () => {
   const c = await setup(205);
   try {

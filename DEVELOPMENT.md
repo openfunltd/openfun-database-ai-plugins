@@ -73,7 +73,7 @@ test/                  node:test 測試與本機 mock API
 | openfun_check_config | `GET /api/v1/me` | 必要 |
 | openfun_search | `GET /api/v1/search?q=&per_dataset=&max_datasets=` | 有就送（可看到授權的非公開資料集） |
 | openfun_list_datasets | `GET /api/v1/datasets?q=` 或 `?category=` | 必要 |
-| openfun_get_dataset | `GET /api/v1/datasets/{slug}`，schema 在 `meta.schema`，引用文字在頂層 `citation`，來源在 `meta.sources` | 必要 |
+| openfun_get_dataset | `GET /api/v1/datasets/{slug}`，schema 在 `meta.schema`，引用文字在頂層 `citation`，來源在 `meta.sources`，更新時間在頂層 `last_updated_at`（後台手動維護，可能為空）與 `meta.tinydb_*_at`（平台自動記錄） | 必要 |
 | openfun_get_skill | `GET /datasets/{slug}/skill.md`（text/plain，非公開資料集需 Token） | 有就送 |
 | openfun_query_records | `GET /api/v1/datasets/{slug}/records` | 必要 |
 | openfun_get_record | `GET /api/v1/datasets/{slug}/records/{id}` | 必要 |
